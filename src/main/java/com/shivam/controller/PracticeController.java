@@ -12,7 +12,7 @@ public class PracticeController {
     private String instance;
 
     @GetMapping
-    public ResponseEntity<java.lang.String> get() {
+    public ResponseEntity<String> get() {
         return new ResponseEntity<>(instance, HttpStatus.OK);
     }
 }
