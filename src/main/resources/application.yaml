@@ -1,0 +1,20 @@
+data:
+  instance: local
+
+server:
+  port: 8081
+
+spring:
+  application:
+    name: practice
+  banner:
+    location: ./banner/banner.txt
+
+logging:
+  level:
+    root: info
+  file:
+    name: ./logs/applicaiton.log
+  pattern:
+    console: "%clr(%d{HH:mm:ss.SSS}){yellow} [%thread] %clr(%-5level){TRACE=cyan, DEBUG=blue, INFO=green, WARN=yellow, ERROR=red} %clr(%logger{36}){cyan} - %msg%n"
+    file: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
