@@ -1,0 +1,96 @@
+pipeline {
+    agent {
+        label 'java-agent'
+    }
+    stages {
+        stage('git clone') {
+            steps {
+               git branch: 'main', changelog: false, poll: false, url: 'https://github.com/shivamvashishthaa/practice'
+            }
+        }
+        stage('build jar file'){
+            steps{
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+        stage('create image'){
+            steps{
+                sh 'docker build -t newimage:v1.0 .'
+            }
+        }
+        stage('push image in docker hub'){
+            steps{
+                withCredentials([usernamePassword(credentialsId: 'docker-username-password', passwordVariable: 'dockerhub_password', usernameVariable: 'dockerhub_username')]) {
+                    sh 'docker tag newimage:v1.0 ${dockerhub_username}/newimage:v1.0'
+                    sh 'docker push ${dockerhub_username}/newimage:v1.0'
+                }
+            }
+        }
+    }
+    // Email Extension pluginpipeline {
+    agent {
+        label 'java-agent'
+    }
+    stages {
+        stage('git clone') {
+            steps {
+               git branch: 'main', changelog: false, poll: false, url: 'https://github.com/shivamvashishthaa/practice'
+            }
+        }
+        stage('build jar file'){
+            steps{
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+        stage('create image'){
+            steps{
+                sh 'docker build -t newimage:v1.0 .'
+            }
+        }
+        stage('push image in docker hub'){
+            steps{
+                withCredentials([usernamePassword(credentialsId: 'docker-username-password', passwordVariable: 'dockerhub_password', usernameVariable: 'dockerhub_username')]) {
+                    sh 'docker tag newimage:v1.0 shivamvashishthaa/newimage:v1.0'
+                    sh 'docker push shivamvashishthaa/newimage:v1.0'
+                }
+            }
+        }
+    }
+    // Email Extension plugin
+    post {
+        success {
+            emailext(
+                subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "Build URL: ${env.BUILD_URL}",
+                to: 'aapka-email@example.com'
+            )
+        }
+        failure {
+            emailext(
+                subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "Build URL: ${env.BUILD_URL}",
+                to: 'aapka-email@example.com'
+            )
+        }
+    }
+}
+    
+
+    post {
+        success {
+            emailext(
+                subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "Build URL: ${env.BUILD_URL}",
+                to: 'aapka-email@example.com'
+            )
+        }
+        failure {
+            emailext(
+                subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "Build URL: ${env.BUILD_URL}",
+                to: 'aapka-email@example.com'
+            )
+        }
+    }
+}
+    
