@@ -1,20 +1,37 @@
-data:
-  instance: local
-
-server:
-  port: 8081
-
 spring:
   application:
     name: practice
-  banner:
+  banner:       #    use to change banner
     location: ./banner/banner.txt
+  config:
+    import: optional:file:./.env-application-yaml[.properties] #    use if config come form .env-application-yaml files in root
+#    import: optional:classpath:./.env1[.properties] #    use if .env-application-yaml file is in resources
 
-logging:
-  level:
-    root: info
-  file:
-    name: ./logs/applicaiton.log
-  pattern:
-    console: "%clr(%d{HH:mm:ss.SSS}){yellow} [%thread] %clr(%-5level){TRACE=cyan, DEBUG=blue, INFO=green, WARN=yellow, ERROR=red} %clr(%logger{36}){cyan} - %msg%n"
-    file: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+# ============ server config ==============
+server:
+  port: ${SERVER_PORT:8081}
+
+# ============ assign variable values at runtime ==============
+data:
+  instance: ${DATA_INSTANCE}:local
+
+## ============ logging config ==============
+
+#logging:             # use : if logback-spring.xml is not configured
+#  level:
+#    root: info
+#  file:
+#    name: ./logs/applicaiton.log
+#  pattern:
+#    console: "%clr(%d{HH:mm:ss.SSS}){yellow} [%thread] %clr(%-5level){TRACE=cyan, DEBUG=blue, INFO=green, WARN=yellow, ERROR=red} %clr(%logger{36}){cyan} - %msg%n"
+#    file: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+#  -------------------------------------------------
+
+#logging:            # use : if logback-spring.xml is configured at classpath
+#  config: classpath:logback-spring.xml
+
+#  --------------------------------------------------
+
+logging:             # use : if lackback-fpring.xml is in a file
+  config: file:./logs/logback-spring.xml

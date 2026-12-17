@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.shivam</groupId>
-	<artifactId>practice</artifactId>
+	<artifactId>SpringBoot-Observability-Lab</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name/>
 	<description/>

@@ -1,0 +1,140 @@
+<!-- ============================================================
+     LOGBACK CONFIGURATION FILE
+     File: logback.xml (or logback-spring.xml for Spring Boot)
+     Location: src/main/resources/
+
+     scan="true"             → Check the config file every 30 seconds
+     scanPeriod="30 seconds" → If the file changes, automatically reload
+     ============================================================ -->
+<configuration scan="true" scanPeriod="30 seconds">
+
+    <!-- ============================================================
+         PROPERTIES — Reusable variables
+         Define here, use below with ${...}
+         ============================================================ -->
+
+    <!-- LOG_PATH: Which folder the logs go into -->
+    <property name="LOG_PATH" value="./logs"/>
+
+    <!-- LOG_PATTERN: Default format of the log line -->
+    <!-- %d{yyyy-MM-dd HH:mm:ss.SSS} → Date and time (with milliseconds) -->
+    <!-- %thread                     → Thread name -->
+    <!-- %-5level                    → Log level (left-aligned, 5 chars) -->
+    <!-- %logger{36}                 → Logger name (max 36 chars) -->
+    <!-- %msg                        → Actual log message -->
+    <!-- %n                          → New line -->
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+
+    <!-- ============================================================
+         APPENDER 1: CONSOLE
+         Prints logs to the terminal/console
+         ============================================================ -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <!-- Separate pattern for console (with colors) -->
+            <!-- %highlight() → Color the level (ERROR=red, WARN=yellow, etc.) -->
+            <!-- %cyan()      → Show logger name in cyan color -->
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %highlight(%-5level) %cyan(%logger{36}) - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ============================================================
+         APPENDER 2: FILE (Rolling File Appender)
+         Writes logs to a file + rotates them
+         **Note** : Logback file appender directory automatically create nahi karta
+         ============================================================ -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+        <!-- Path of the current active log file -->
+        <file>${LOG_PATH}/app.log</file>
+
+        <!-- Rolling Policy: When and how the file rotates -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+
+            <!-- Name pattern of rotated files -->
+            <!-- %d{yyyy-MM-dd} → Date-based rotation -->
+            <!-- %i             → Index (if multiple files are created in a day) -->
+            <!-- .gz            → Gzip compression (saves disk) -->
+            <fileNamePattern>${LOG_PATH}/app.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+
+            <!-- A single file grows only up to 10MB -->
+            <maxFileSize>10MB</maxFileSize>
+
+            <!-- Keep only 30 days of logs, delete older ones -->
+            <maxHistory>30</maxHistory>
+
+            <!-- Total logs size should not exceed 1GB -->
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+
+        <!-- Pattern for the file (same default pattern) -->
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ============================================================
+         APPENDER 3: ERROR_FILE
+         Only ERROR level logs go to a separate file
+         (Useful for monitoring/alerts)
+         ============================================================ -->
+    <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+        <!-- File path for error logs -->
+        <file>${LOG_PATH}/error.log</file>
+
+        <!-- Filter: Only pass ERROR level logs -->
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>ERROR</level>
+            <onMatch>ACCEPT</onMatch>      <!-- If ERROR, accept it -->
+            <onMismatch>DENY</onMismatch>  <!-- Reject everything else -->
+        </filter>
+
+        <!-- Simple time-based rolling for the error file -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/error.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- Keep error logs for 90 days (for compliance) -->
+            <maxHistory>90</maxHistory>
+        </rollingPolicy>
+
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ============================================================
+         LOGGER 1: Your Application's Package
+         com.myapp → Show everything up to DEBUG level
+         ============================================================ -->
+    <logger name="com.xyz" level="info" additivity="false">
+        <!-- additivity="false" → Don't send duplicates to the parent (root) logger -->
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </logger>
+    <!-- Note: ERROR_FILE is not here, but will ERROR logs still go to ERROR_FILE from root?
+         No! Because additivity="false" is set. So ERROR logs will only go to CONSOLE + FILE.
+         If you want them in ERROR_FILE too, add <appender-ref ref="ERROR_FILE"/> here as well. -->
+
+    <!-- ============================================================
+         THIRD-PARTY NOISE REDUCTION
+         Prevent too many logs from external libraries
+         ============================================================ -->
+
+    <!-- Hibernate should only show WARN and above -->
+    <logger name="org.hibernate" level="WARN"/>
+
+    <!-- Spring should only show INFO and above -->
+    <logger name="org.springframework" level="INFO"/>
+
+    <!-- ============================================================
+         ROOT LOGGER — Default for everything
+         Any logger not explicitly defined will inherit from root
+         ============================================================ -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>     <!-- Print to console -->
+        <appender-ref ref="FILE"/>         <!-- Write to file -->
+        <appender-ref ref="ERROR_FILE"/>   <!-- ERROR to a separate file -->
+    </root>
+
+</configuration>
