@@ -111,8 +111,9 @@
         <!-- additivity="false" → Don't send duplicates to the parent (root) logger -->
         <appender-ref ref="CONSOLE"/>
         <appender-ref ref="FILE"/>
+        <appender-ref ref="ERROR_FILE"/>
     </logger>
-    <!-- Note: ERROR_FILE is not here, but will ERROR logs still go to ERROR_FILE from root?
+    <!-- Note: If ERROR_FILE is not here, but will ERROR logs still go to ERROR_FILE from root?
          No! Because additivity="false" is set. So ERROR logs will only go to CONSOLE + FILE.
          If you want them in ERROR_FILE too, add <appender-ref ref="ERROR_FILE"/> here as well. -->
 
