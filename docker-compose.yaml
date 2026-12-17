@@ -1,7 +1,13 @@
 services:
-  sb:
-    build: .
-    image: sb:1.0
+  springboot_observability_lab:
+    build:
+      context: .
+      dockerfile: dockerfile
+    image: springboot_observability_lab:1.0
+    container_name: springboot_observability_lab
     ports:
-      - "8082:8081"
+      - "8081:8081"
 #    env_file: ".env1"
+    volumes:
+      # Application ke log files host machine par persist hongi
+      - ./logs:/app/logs

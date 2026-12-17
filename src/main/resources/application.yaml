@@ -13,7 +13,7 @@ server:
 
 # ============ assign variable values at runtime ==============
 data:
-  instance: ${DATA_INSTANCE}:local
+  instance: ${DATA_INSTANCE:local}
 
 ## ============ logging config ==============
 
@@ -35,3 +35,31 @@ data:
 
 logging:             # use : if lackback-fpring.xml is in a file
   config: file:./logs/logback-spring.xml
+
+# ============ Spring Boot Actuator ==============
+management:
+  # To enable Components
+  health:
+    defaults:
+      enabled: true
+  endpoints:
+    web:
+      # Sirf health aur info endpoints expose honge.
+      exposure:
+#        include: "*"  # enable all endpoints
+        include:
+          - health
+          - info
+
+  endpoint:
+    health:
+      # Internal component details publicly expose nahi hongi.
+      show-details: never
+      # Kubernetes-style health probes enable karna.
+      probes:
+        enabled: true
+
+        # Main application port par /livez aur /readyz expose honge.
+        add-additional-paths: true
+
+
