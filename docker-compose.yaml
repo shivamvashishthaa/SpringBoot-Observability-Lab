@@ -16,7 +16,20 @@ services:
 
     restart: unless-stopped
 
-  # 2. GRAFANA ALLOY
+  # 3. LOKI
+  loki:
+    image: grafana/loki:3.5.0
+    container_name: loki
+    command:
+      - "-config.file=/etc/loki/loki-config.yaml"
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./observability/loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - loki-data:/loki
+    restart: unless-stopped
+
+  # 3. GRAFANA ALLOY
   alloy:
     image: grafana/alloy:v1.8.3
     container_name: alloy
@@ -28,11 +41,40 @@ services:
     ports:
       - "12345:12345"
     volumes:
-      - ./alloy/docker.alloy:/etc/alloy/config.alloy:ro
+      - ./observability/alloy/docker.alloy:/etc/alloy/config.alloy:ro
       - ./logs:/var/log/springboot:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro    # enable to read logs form docker container
       - alloy-data:/var/lib/alloy/data
     restart: unless-stopped
+    depends_on:
+      - loki
 
+    # 4. GRAFANA
+  grafana:
+    image: grafana/grafana:11.6.0
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      # Grafana persistent data
+      - grafana-data:/var/lib/grafana
+      # Loki datasource provisioning
+      - ./observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      # Dashboard provider provisioning
+      - ./observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      # Dashboard JSON files
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+    depends_on:
+        - loki
+    restart: unless-stopped
+
+
+# PERSISTENT VOLUMES
 volumes:
+  loki-data:
   alloy-data:
+  grafana-data:

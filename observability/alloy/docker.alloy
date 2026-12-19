@@ -36,7 +36,7 @@ loki.source.docker "docker" {
 
 loki.write "docker" {
   endpoint {
-    url = "http://localhost:3100/loki/api/v1/push"
+    url = "http://loki:3100/loki/api/v1/push"
   }
 }
 
