@@ -1,0 +1,42 @@
+# AUTHENTICATION
+auth_enabled: false
+
+# LOKI HTTP SERVER
+server:
+  http_listen_port: 3100
+
+# COMMON CONFIGURATION
+common:
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+# INDEX AND STORAGE SCHEMA
+schema_config:
+  configs:
+    - from: "2024-04-01"
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+# COMPACTOR
+compactor:
+  working_directory: /loki/compactor
+  delete_request_store: filesystem
+
+# LIMITS
+limits_config:
+  allow_structured_metadata: true
+
+# ANALYTICS
+analytics:
+  reporting_enabled: false
