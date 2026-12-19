@@ -45,3 +45,5 @@ HELP.md
 target
 
 jenkins*
+
+docker-compose1.yaml

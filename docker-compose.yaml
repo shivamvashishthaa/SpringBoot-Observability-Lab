@@ -1,4 +1,6 @@
 services:
+
+  # 1. SPRING BOOT APPLICATION
   springboot_observability_lab:
     build:
       context: .
@@ -11,3 +13,26 @@ services:
     volumes:
       # Application ke log files host machine par persist hongi
       - ./logs:/app/logs
+
+    restart: unless-stopped
+
+  # 2. GRAFANA ALLOY
+  alloy:
+    image: grafana/alloy:v1.8.3
+    container_name: alloy
+    command:
+      - "run"
+      - "--server.http.listen-addr=0.0.0.0:12345"
+      - "--storage.path=/var/lib/alloy/data"
+      - "/etc/alloy/config.alloy"
+    ports:
+      - "12345:12345"
+    volumes:
+      - ./alloy/docker.alloy:/etc/alloy/config.alloy:ro
+      - ./logs:/var/log/springboot:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro    # enable to read logs form docker container
+      - alloy-data:/var/lib/alloy/data
+    restart: unless-stopped
+
+volumes:
+  alloy-data:
